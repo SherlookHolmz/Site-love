@@ -33,8 +33,8 @@ node -e 'process.exit(+process.versions.node.split(".")[0]>=18?0:1)' || fail 'No
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 info 'دریافت پروژه از GitHub...'
 git clone --depth 1 "$REPO" "$TMP/repo"
-[[ -s "$TMP/repo/sogol-date-site-v1.3.zip.b64" ]] || fail 'فایل بسته در مخزن پیدا نشد.'
-base64 -d "$TMP/repo/sogol-date-site-v1.3.zip.b64" > "$TMP/site.zip"
+compgen -G "$TMP/repo/sogol-date-site.part-*" >/dev/null || fail 'فایل‌های بسته در مخزن پیدا نشدند.'
+cat "$TMP"/repo/sogol-date-site.part-* | base64 -d > "$TMP/site.zip"
 unzip -oq "$TMP/site.zip" -d "$TMP/unpack"
 [[ -f "$TMP/unpack/sogol-date-site/server.js" ]] || fail 'بسته پروژه معتبر نیست.'
 mkdir -p "$APP"
