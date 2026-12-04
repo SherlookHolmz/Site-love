@@ -32,9 +32,16 @@ node -e 'process.exit(+process.versions.node.split(".")[0]>=18?0:1)' || fail 'No
 
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 info 'دریافت پروژه از GitHub...'
-git clone --depth 1 "$REPO" "$TMP/repo"
-compgen -G "$TMP/repo/sogol-date-site.part-*" >/dev/null || fail 'فایل‌های بسته در مخزن پیدا نشدند.'
-cat "$TMP"/repo/sogol-date-site.part-* | base64 -d > "$TMP/site.zip"
+# اگر آرشیو سالم را دستی در /root قرار داده باشی، همان را ترجیح بده.
+if [[ -s /root/sogol-date-site-v1.3.zip ]]; then
+  info 'استفاده از آرشیو ZIP بارگذاری‌شده به‌صورت دستی...'
+  cp /root/sogol-date-site-v1.3.zip "$TMP/site.zip"
+else
+  git clone --depth 1 "$REPO" "$TMP/repo"
+  compgen -G "$TMP/repo/sogol-date-site.part-*" >/dev/null || fail 'فایل‌های بسته در مخزن پیدا نشدند.'
+  cat "$TMP"/repo/sogol-date-site.part-* | base64 -d > "$TMP/site.zip"
+fi
+unzip -tq "$TMP/site.zip" >/dev/null || fail 'آرشیو ZIP خراب است. فایل سالم را با نام /root/sogol-date-site-v1.3.zip بارگذاری کن و دوباره نصب را اجرا کن.'
 unzip -oq "$TMP/site.zip" -d "$TMP/unpack"
 [[ -f "$TMP/unpack/sogol-date-site/server.js" ]] || fail 'بسته پروژه معتبر نیست.'
 mkdir -p "$APP"
